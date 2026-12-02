@@ -149,7 +149,13 @@
   .app-text-caption {
     @apply text-xs;
     @apply text-muted-foreground;
-    /* @apply text-muted-foreground */
-    /* text-neutral-500 dark:text-neutral-400; */
   }
+
+
+  .app-text-danger {
+    @apply text-destructive hover:text-destructive focus:text-destructive
+  }
+
+
+
 }

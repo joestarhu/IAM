@@ -4,6 +4,7 @@ import { useTranslation, Trans } from "react-i18next"
 import { Pagination, PaginationContent, PaginationItem, PaginationPrevious, PaginationNext, } from "@/components/ui/pagination"
 import { Select, SelectTrigger, SelectContent, SelectValue, SelectItem, } from "@/components/ui/select"
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell, TableFooter, } from "@/components/ui/table"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import { EmptyTableContent } from "./empty-wrap"
 import { DEFAULT_PAGE_NUM, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/constants"
@@ -19,9 +20,10 @@ export interface TableListProps {
     headers: TableListHeaderProps[]
     rows: unknown[]
     children: ReactNode
-    pageNum: number,
-    pageSize: number,
-    totalItems: number,
+    pageNum: number
+    pageSize: number
+    totalItems: number
+    isloading: boolean
     onPageChange: (value: number) => void
     onSizeChange: (value: number) => void
 }
@@ -33,6 +35,7 @@ export function TableList({
     pageNum,
     pageSize,
     totalItems,
+    isloading = false,
     onPageChange,
     onSizeChange,
 }: TableListProps
@@ -50,14 +53,33 @@ export function TableList({
             </TableHeader>
 
             <TableBody>
-                {rows.length === 0 && (
+                {
+                    isloading && (
+                        Array.from({ length: 10 }, (_, i) => (
+                            <TableRow key={i}>
+                                {
+                                    headers.map(head => (
+                                        <TableCell key={head.label}>
+                                            <Skeleton className="h-5 shimmer-color-accent" />
+                                        </TableCell>
+                                    ))
+                                }
+                            </TableRow>
+                        ))
+                    )
+                }
+
+                {(isloading === false && rows.length === 0) && (
                     <TableRow>
                         <TableCell colSpan={headers.length}>
                             <EmptyTableContent />
                         </TableCell>
                     </TableRow>
                 )}
-                {rows.length > 0 && children}
+
+                {(isloading === false && rows.length > 0) && children}
+
+
             </TableBody>
 
             <TableFooter className="bg-transparent">
@@ -69,7 +91,7 @@ export function TableList({
                     </TableCell>
                 </TableRow>
             </TableFooter>
-        </Table>
+        </Table >
     )
 }
 
@@ -93,21 +115,7 @@ export function TablePagination({
         rowsPerPage: t("common:rowsPerPage")
     }
 
-    // 确保有效的每页数量
-    if (!PAGE_SIZE_OPTIONS.some(
-        (item) => item.value === pageSize
-    )) {
-        onSizeChange(DEFAULT_PAGE_SIZE)
-    }
-
-    // 确保有效的页数(1~max)
     const pageTotal = Math.max(Math.ceil(totalItems / Math.max(pageSize, 1)), 1)
-    if (pageNum < DEFAULT_PAGE_NUM) {
-        onPageChange(DEFAULT_PAGE_NUM)
-    }
-    if (pageNum > pageTotal) {
-        onPageChange(pageTotal)
-    }
 
     function prevPage() {
         const value = pageNum - 1

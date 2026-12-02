@@ -46,7 +46,7 @@ api.interceptors.response.use(
         // 没收到服务器响应
         if (!error.response) {
             return Promise.reject(
-                new Error("NETWORK_ERROR")
+                new Error("serviceError")
             )
         }
 

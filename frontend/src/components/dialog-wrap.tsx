@@ -9,6 +9,7 @@ export interface ConfirmDialogProps {
     open: boolean
     title: string
     loading: boolean
+    mainButtonMessage: string
     onOpenChangeComplete?: (open: boolean) => void
     onOpenChange: (open: boolean) => void
     onConfirm?: () => void | Promise<void>
@@ -19,6 +20,7 @@ export function ConfirmDialog({
     open,
     title,
     loading,
+    mainButtonMessage = "yes",
     onOpenChange,
     onOpenChangeComplete,
     onConfirm,
@@ -27,8 +29,7 @@ export function ConfirmDialog({
 ) {
     const { t } = useTranslation()
     const msg = {
-        yes: t("yes"),
-        no: t("no")
+        cancel: "cancel",
     }
 
     const [error, setError] = useState<string | null>(null)
@@ -70,7 +71,7 @@ export function ConfirmDialog({
                 {error && <ErrorPanel message={error} />}
 
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>{msg.no}</AlertDialogCancel>
+                    <AlertDialogCancel disabled={loading}>{t(msg.cancel)}</AlertDialogCancel>
                     <AlertDialogAction
                         type="button"
                         onClick={handleConfirm}
@@ -78,7 +79,7 @@ export function ConfirmDialog({
                         aria-busy={loading}
                     >
                         {loading && <Spinner />}
-                        {msg.yes}
+                        {t(mainButtonMessage)}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
@@ -91,6 +92,7 @@ export interface SubmitDialogProps {
     open: boolean
     title: string
     loading: boolean
+    mainButtonMessage: string
     onOpenChange: (open: boolean) => void
     onOpenChangeComplete?: (open: boolean) => void
     onSubmit: (event: SubmitEvent<HTMLFormElement>) => void | Promise<void>
@@ -101,12 +103,18 @@ export function SubmitDialog({
     open,
     title,
     loading,
+    mainButtonMessage = "submit",
     onOpenChange,
     onOpenChangeComplete,
     onSubmit,
     children,
 }: SubmitDialogProps) {
     const { t } = useTranslation()
+    const msg = {
+        cancel: "cancel",
+    }
+
+
     const [error, setError] = useState<string | null>(null)
     const [submitting, setSubmitting] = useState(false)
     const submissionLock = useRef(false)
@@ -155,7 +163,7 @@ export function SubmitDialog({
                                 size="icon"
                                 className="ml-auto shrink-0"
                                 disabled={busy}
-                                aria-label={t("no")}
+                                aria-label={t(msg.cancel)}
                             >
                                 <XIcon />
                             </AlertDialogCancel>
@@ -169,10 +177,10 @@ export function SubmitDialog({
                     {error && <div role="alert"><ErrorPanel message={error} /></div>}
 
                     <AlertDialogFooter>
-                        <AlertDialogCancel type="button" disabled={busy}>{t("no")}</AlertDialogCancel>
+                        <AlertDialogCancel type="button" disabled={busy}>{t(msg.cancel)}</AlertDialogCancel>
                         <AlertDialogAction type="submit" disabled={busy} aria-busy={busy}>
                             {busy && <Spinner />}
-                            {t("yes")}
+                            {t(mainButtonMessage)}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </form>

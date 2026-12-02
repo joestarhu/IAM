@@ -13,21 +13,18 @@ export function ErrorPanel({ message = '' }: Props) {
 
     // 默认值的处理
     if (!message.trim()) {
-        message = t('common.serviceDisabled')
+        message = 'common.serviceDisabled'
+    } else {
+        message = message
     }
 
     return (
-        <div className="text-destructive bg-destructive/10 text-sm flex items-center p-4 rounded-xl w-full gap-1">
-            <XCircleIcon className="size-5" />
-            {message}
+        <div className="text-destructive bg-destructive/10 text-sm flex items-start p-4 rounded-xl w-full gap-1">
+            <XCircleIcon className="size-[1em] shrink-0 mt-0.75" />
+            <span>{t(message)}</span>
         </div>
     )
 }
-
-
-
-
-
 
 export function Page404() {
     const navi = useNavigate();

@@ -1,27 +1,33 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AtomIcon, ArrowLeftIcon } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card"
 import { LanguageSelector } from "@/components/language-selector"
+
 import SignInButtonList, { type SignInType } from "@/biz/sign-in/SignInButtonList"
 import PasswordSignIn from "@/biz/sign-in/PasswordSignIn"
 
+import { commonI18Key } from "@/constants"
+
 export default function SignInLayout() {
     const { t } = useTranslation()
-
-    const msg = {
-        welcome: t("welcome"),
-        signInPassword: t("signInPassword"),
-        signInDingtalk: t("signInDingtalk"),
-    }
-
-    const [formType, setFormType] = useState<SignInType>("welcome")
-    const formTitle = msg[formType]
+    const [formTitle, setFormTitle] = useState<SignInType>(commonI18Key.welcome)
 
     function closeForm() {
-        setFormType("welcome")
+        setFormTitle(commonI18Key.welcome)
     }
+
+
+    function BackButton() {
+        return (
+            <Button variant="ghost" onClick={() => closeForm()}>
+                <ArrowLeftIcon />
+            </Button>
+        )
+    }
+
 
 
     return (
@@ -45,14 +51,14 @@ export default function SignInLayout() {
                 <Card className="w-sm shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
                     <CardHeader>
                         <CardTitle className="flex">
-                            {formType !== 'welcome' && <Button variant={'ghost'} onClick={() => (closeForm())}><ArrowLeftIcon /></Button>}
-                            <h1 className="text-2xl font-semibold leading-tight tracking-tight">{formTitle}</h1>
+                            {formTitle !== commonI18Key.welcome && <BackButton />}
+                            <h1 className="text-2xl font-semibold leading-tight tracking-tight">{t(formTitle)}</h1>
                         </CardTitle>
                     </CardHeader>
 
                     <CardContent>
-                        {formType === 'welcome' && <SignInButtonList onClick={setFormType} />}
-                        {formType === 'signInPassword' && <PasswordSignIn />}
+                        {formTitle === commonI18Key.welcome && <SignInButtonList onClick={setFormTitle}></SignInButtonList>}
+                        {formTitle === commonI18Key.signInPassword && <PasswordSignIn />}
                     </CardContent>
                 </Card>
             </section>

@@ -1,13 +1,16 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowRightIcon, ArrowUpRightIcon, KeyRoundIcon, SmartphoneIcon } from "lucide-react"
+import { ArrowRightIcon, ArrowUpRightIcon, KeyRoundIcon } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+
 import { DingTalkIcon } from '@/assets/icon'
+import { commonI18Key } from "@/constants"
 import { cn } from "cn"
 
 
-export type SignInType = "welcome" | "signInPassword" | "signInDingtalk"
+export type SignInType = typeof commonI18Key.welcome | typeof commonI18Key.signInPassword | typeof commonI18Key.signInDingtalk
 
 
 export default function SignInButtonList({
@@ -17,26 +20,21 @@ export default function SignInButtonList({
 }
 ) {
     const { t } = useTranslation()
-    const msg = {
-        welcome: t("welcome"),
-        signInPassword: t("signInPassword"),
-        signInDingtalk: t("signInDingtalk"),
-    }
 
-    const [clicked, setClicked] = useState<string>("")
+    const [clicked, setClicked] = useState<SignInType | null>(null)
 
     const signInButtons = [
-        { id: "signInPassword", logo: KeyRoundIcon, logoClass: "text-indigo-500", label: msg.signInPassword, btnIcon: ArrowRightIcon, },
-        { id: "signInDingtalk", logo: DingTalkIcon, logoClass: "text-blue-500", label: msg.signInDingtalk, btnIcon: ArrowUpRightIcon },
+        { id: commonI18Key.signInPassword, logo: KeyRoundIcon, logoClass: "text-indigo-500", btnIcon: ArrowRightIcon, },
+        { id: commonI18Key.signInDingtalk, logo: DingTalkIcon, logoClass: "text-blue-500", btnIcon: ArrowUpRightIcon },
     ]
 
-    function selectSignInType(id: string) {
+    function selectSignInType(id: SignInType) {
         setClicked(id)
         switch (id) {
-            case "signInPassword":
+            case commonI18Key.signInPassword:
                 onClick(id)
                 break;
-            case "signInDingtalk":
+            case commonI18Key.signInDingtalk:
                 // TODO:钉钉三方登录
                 break;
             default:
@@ -56,7 +54,7 @@ export default function SignInButtonList({
                 // disabled={loginMutation.isPending}
                 >
                     <btn.logo className={cn("shrink-0", btn?.logoClass)} />
-                    <span>{btn.label}</span>
+                    <span>{t(btn.id)}</span>
                     <div className='ml-auto'>
                         {clicked === btn.id ? (<Spinner />) : (<btn.btnIcon />)}
                     </div>

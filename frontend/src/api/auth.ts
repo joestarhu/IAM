@@ -1,6 +1,4 @@
-import { apiGet, apiPost, type Resp } from "@/lib/axios";
-
-
+import { apiGet, apiPost } from "@/lib/axios";
 
 export interface ArgPasswordSignIn {
     account: string
@@ -52,7 +50,7 @@ async function encryptPassword(password: string, publicKeyPem: string): Promise<
 
 export class AuthAPI {
     static async encryptPassword(password: string): Promise<string> {
-        const publicKeyPem = await apiGet<string>("/auth/public_key")
+        const publicKeyPem = await apiGet<string>("/auth/public-key")
         return await encryptPassword(password, publicKeyPem)
     }
 
@@ -62,7 +60,7 @@ export class AuthAPI {
             account: data.account,
             password_encrypted: password_encrypted
         }
-        return await apiPost<RspSignIn>("/auth/sign_in", reqData)
+        return await apiPost<RspSignIn>("/auth/sign-in", reqData)
     }
 
     static async profile(): Promise<RspProfile> {
