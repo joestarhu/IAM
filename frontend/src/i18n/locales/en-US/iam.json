@@ -1,5 +1,7 @@
 {
-    "1001": "Wrong Account or Password",
     "enableAccount": "Enable Account",
-    "disableAccount": "Disable Account"
+    "disableAccount": "Disable Account",
+    "accountManagerDesc": "Create, edit, and delete accounts, reset passwords, and enable or disable accounts",
+    "enableAccountDesc": "Enabling this account will restore its access to the associated systems",
+    "disableAccountDesc": "Once disabled, this account will no longer have access to the associated systems"
 }

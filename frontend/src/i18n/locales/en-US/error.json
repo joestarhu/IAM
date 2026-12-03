@@ -1,4 +1,5 @@
 {
-    "1001": "Incorrect username or password",
-    "1002": "This account has been disabled"
+    "1001": "Incorrect account or password",
+    "1002": "This account has been disabled",
+    "accountManagerDesc": "Create, edit, and delete accounts, reset passwords, and enable or disable accounts"
 }

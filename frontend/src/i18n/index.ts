@@ -10,6 +10,10 @@ import enCommon from "./locales/en-US/common.json"
 import enError from "./locales/en-US/error.json"
 import enIAM from "./locales/en-US/iam.json"
 
+import jaCommon from "./locales/ja-JP/common.json"
+import jaErr from "./locales/ja-JP/error.json"
+import jaIAM from "./locales/ja-JP/iam.json"
+
 
 i18n.use(initReactI18next).init({
     resources: {
@@ -23,6 +27,11 @@ i18n.use(initReactI18next).init({
             err: enError,
             iam: enIAM,
         },
+        "ja-JP": {
+            common: jaCommon,
+            err: jaErr,
+            iam: jaIAM,
+        }
     },
     // 默认使用
     lng: localStorage.getItem(LocalStorageKey.language) || "zh-CN",
