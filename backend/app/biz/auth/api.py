@@ -23,13 +23,13 @@ async def swagger_login(
     return {"access_token": data.access_token, "token_type": "bearer"}
 
 
-@api.get("/public_key", summary="获取公钥信息")
+@api.get("/public-key", summary="获取公钥信息")
 async def get_public_key() -> APIResponse:
     data = settings.private_key.public_key().export_key().decode()
     return APIResponse(data=data)
 
 
-@api.post("/sign_in", summary="账密登录")
+@api.post("/sign-in", summary="账密登录")
 async def sign_in(
     req: ReqSignInByPassword,
     session=Depends(get_session)

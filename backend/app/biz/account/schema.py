@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from app.core.meta import FIELD_CREATED_AT
 from .meta import AccountFields as AF
 
 
@@ -24,4 +25,21 @@ class ArgCreateAccount(BaseModel):
 
 class RspCreateAccount(BaseModel):
     """创建账号返回"""
+    account_uuid: str = AF.account_uuid.to_field()
+
+
+class RspAccountListItem(BaseModel):
+    """查询账号列表返回内容"""
+    account_uuid: str = AF.account_uuid.to_field()
+    account: str = AF.account.to_field()
+    nickname: str = AF.nickname.to_field()
+    avatar_url: str = AF.avatar_url.to_field(default="")
+    email: str = AF.email.to_field(default="")
+    account_status: int = AF.account_status.to_field()
+    phone_masked: str = AF.phone_masked.to_field()
+    created_at: FIELD_CREATED_AT
+
+
+class ReqSetAccountStatus(BaseModel):
+    """设置账号状态请求"""
     account_uuid: str = AF.account_uuid.to_field()

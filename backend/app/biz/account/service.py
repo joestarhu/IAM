@@ -1,4 +1,4 @@
-from sqlalchemy import insert, or_, select
+from sqlalchemy import insert, or_, select, update
 from app.core.actor import Actor
 from app.core.utils import SecurityUtils
 from app.core.orm import AsyncSession
@@ -126,10 +126,24 @@ class AccountService:
         data = await actor.orm.pagination(
             stmt,
             pagination,
-            order_by_args=[Account.created_at.desc()]
+            order_by_args=[Account.created_at.desc()],
         )
 
         for item in data.items:
             item["phone_masked"] = SecurityUtils.phone_decrypt(
-                item["phone_enc"])
+                item["phone_enc"], mask=True)
         return data
+
+    @staticmethod
+    async def set_account_status(
+        actor: Actor,
+        account_uuid: str,
+        account_status: AccountStatusOpts,
+    ):
+        stmt = update(Account).where(
+            Account.account_uuid == account_uuid,
+        ).values(
+            account_status=account_status,
+            **actor.update_kwargs
+        )
+        await actor.orm.session.execute(stmt)

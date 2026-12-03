@@ -59,14 +59,16 @@ class APISettings(BaseSettings):
 
     # 数据库参数
     orm_url: str = "postgresql+asyncpg://postgres:password@host/schema"
-    orm_echo: bool = False
+    orm_echo: bool = True
     orm_pool_recycle: PositiveInt = 3600
+    orm_pool_pre_ping: bool = True
 
     @property
     def orm_kwargs(self) -> dict:
         return {
             "url": self.orm_url,
             "echo": self.orm_echo,
+            "pool_pre_ping": self.orm_pool_pre_ping,
             "pool_recycle": self.orm_pool_recycle
         }
 

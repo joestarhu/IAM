@@ -33,7 +33,8 @@ class ModelBase(DeclarativeBase, BaseMixin, SoftDeleteMixin):
 def add_soft_del_filter(state: ORMExecuteState) -> None:
     """全局注册软删除(SQLALCHEMY的异步也是由同步的Session来实现)"""
     if (
-        state.is_select
+        # select 语句 和 update 语句都需要自动带上软删除条件.
+        state.is_select or state.is_update
         and not state.is_column_load
         and not state.is_relationship_load
         and not state.execution_options.get("include_deleted", False)

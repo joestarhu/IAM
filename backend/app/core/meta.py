@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Any, Final
+from datetime import datetime
+from typing import Any, Final, Annotated
 from fastapi import Query
 from sqlalchemy import true, false, text
 from sqlalchemy.orm import mapped_column, MappedColumn
@@ -101,3 +102,15 @@ class APIResource:
     @property
     def scopes(self) -> list[str]:
         return [self.scope]
+
+
+# 通用字段
+FIELD_CREATED_AT = Annotated[
+    datetime,
+    MF(comment="创建时间").to_field()
+]
+
+FIELD_UPDATED_AT = Annotated[
+    datetime,
+    MF(comment="更新时间").to_field()
+]
