@@ -32,6 +32,11 @@ export interface ReqCreateAccount {
 }
 
 
+export interface ReqSetAccountStatus {
+    account_uuid: string
+}
+
+
 export class AccountAPI {
     static async getList(data: ReqAccountList) {
         return await apiGet<PageData<RspAccountListItem>>("/account/list", { ...data })
@@ -39,5 +44,13 @@ export class AccountAPI {
 
     static async create(data: ReqCreateAccount) {
         return await apiPost("/account/create", data)
+    }
+
+    static async enable(data: ReqSetAccountStatus) {
+        return await apiPost("/account/enable", data)
+    }
+
+    static async disable(data: ReqSetAccountStatus) {
+        return await apiPost("/account/disable", data)
     }
 }
