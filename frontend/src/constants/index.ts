@@ -10,7 +10,7 @@ export const PAGE_SIZE_OPTIONS = [
     { value: 100, label: 100 },
 ] as const
 
-// 
+// 默认防抖延迟输入时间,0.8秒
 export const DEBOUNCE_WAIT_TIME_MS = 800
 
 
@@ -37,6 +37,8 @@ export const commonI18Key = {
     action: "action",
     createdAt: "createdAt",
     edit: "edit",
+    succeed: "succeed",
+    cancel: "cancel",
 } as const
 
 
@@ -44,6 +46,7 @@ export const accountI18Key = {
     // 账户i18Key
     account: "account",
     password: "password",
+    passwordAgain: "passwordAgain",
     nickname: "nickname",
     accountStatus: "accountStatus",
     accountStatusEnable: "accountStatusEnable",
@@ -57,7 +60,22 @@ export const accountI18Key = {
     disableAccount: "iam:disableAccount",
     enableAccountDesc: "iam:enableAccountDesc",
     disableAccountDesc: "iam:disableAccountDesc",
+
+    accountInputDesc: "iam:accountInputDesc",
 } as const
+
+
+
+export const errorI18Key = {
+    // 异常文案key
+    email: "err:email",
+    phone: "err:phone",
+    maxCharacters: "err:maxCharacters",
+    minCharacters: "err:minCharacters",
+    passwordAgain: "err:passwordAgain",
+}
+
+
 
 
 export const resetButtonProps = {
