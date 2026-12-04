@@ -11,15 +11,19 @@ from .schema import (
     ArgCreateAccount,
     RspAccountListItem,
     ReqSetAccountStatus,
+    ReqEditAccount,
+    ReqDeleteAccount,
 )
 
 api = APIRouter()
 res = [
     LIST := APIResource("/list", "获取账号列表信息", "account:list"),
+    DETAIL := APIResource("/detail", "获取账号详情", "account:detail"),
     CREATE := APIResource("/create", "创建账号", "account:create"),
+    EDIT := APIResource("/edit", "编辑账号", "account:edit"),
+    DEL := APIResource("/delete", "删除账号", "account:del"),
     ENABLE := APIResource("/enable", "启用账号", "account:enable"),
     DISABLE := APIResource("/disable", "停用账号", "account:disable"),
-
 ]
 
 
@@ -32,6 +36,15 @@ async def get_account_list(
     pagination=Depends(get_pagination)
 ) -> APIResponse[PaginationData[RspAccountListItem]]:
     data = await AccountService.get_account_list(actor, pagination, nickname, account, account_status)
+    return APIResponse(data=data)
+
+
+@api.get(**DETAIL.method_kwargs)
+async def get_accout_detail(
+    account_uuid: str,
+    actor=Security(get_actor, scopes=DETAIL.scopes),
+) -> APIResponse:
+    data = await AccountService.get_account_detail(actor, account_uuid)
     return APIResponse(data=data)
 
 
@@ -50,6 +63,24 @@ async def create_account(
 
     data = await AccountService.create_account(actor, params)
     return APIResponse(data=data)
+
+
+@api.post(**EDIT.method_kwargs)
+async def edit_account(
+    req: ReqEditAccount,
+    actor=Security(get_actor, scopes=EDIT.scopes)
+) -> APIResponse:
+    await AccountService.edit_account(actor, req)
+    return APIResponse()
+
+
+@api.post(**DEL.method_kwargs)
+async def del_account(
+    req: ReqDeleteAccount,
+    actor=Security(get_actor, scopes=DEL.scopes)
+) -> APIResponse:
+    await AccountService.del_account(actor, req.account_uuid)
+    return APIResponse()
 
 
 @api.post(**ENABLE.method_kwargs)

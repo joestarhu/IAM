@@ -1,12 +1,16 @@
 from sqlalchemy import insert, or_, select, update
+from sqlalchemy.orm import aliased
 from app.core.actor import Actor
 from app.core.utils import SecurityUtils
-from app.core.orm import AsyncSession
+from app.core.orm import AsyncSession, ORM
 from app.core.errors import BizError, APIError
 from app.core.schemas import PaginationData, Pagination
-from .schema import RspCreateAccount, ArgCreateAccount
+from .schema import RspCreateAccount, ArgCreateAccount, ReqEditAccount
 from .model import Account
 from .meta import AccountStatusOpts
+
+CREATOR = aliased(Account, name="creator")
+UPDATOR = aliased(Account, name="updator")
 
 
 async def ensure_account_unique(
@@ -62,6 +66,18 @@ async def ensure_account_unique(
         raise BizError(APIError.ACCOUNT_ERR_UNIQUE, data=existed_fields)
 
 
+async def ensure_account_exist(
+    orm: ORM,
+    account_uuid: str
+) -> None:
+    stmt = select(Account.id).where(
+        Account.account_uuid == account_uuid).limit(1)
+
+    item = await orm.first(stmt)
+    if item is None:
+        raise BizError(APIError.ACCOUNT_ERR_NOT_FOUND)
+
+
 class AccountService:
     @staticmethod
     async def create_account(
@@ -86,11 +102,50 @@ class AccountService:
             email=email,
             phone_enc=phone_enc,
             password_hash=password_hash,
+            **actor.create_kwargs,
         )
         await session.execute(stmt)
 
         data = RspCreateAccount(account_uuid=account_uuid)
         return data
+
+    @staticmethod
+    async def edit_account(
+        actor: Actor,
+        params: ReqEditAccount
+    ):
+        await ensure_account_exist(actor.orm, params.account_uuid)
+
+        # 手机号不用
+        changes = params.model_dump(exclude_unset=True, exclude={"phone"})
+
+        if params.phone is not None:
+            phone_enc = SecurityUtils.phone_encrypt(params.phone)
+            changes["phone_enc"] = phone_enc
+
+        stmt = update(Account).where(
+            Account.account_uuid == params.account_uuid).values(
+                **changes,
+                **actor.update_kwargs,
+        )
+
+        await actor.orm.session.execute(stmt)
+
+    @staticmethod
+    async def del_account(
+        actor: Actor,
+        account_uuid: str
+    ):
+        await ensure_account_exist(actor.orm, account_uuid)
+
+        stmt = update(Account).where(
+            Account.account_uuid == account_uuid
+        ).values(
+            is_deleted=True,
+            **actor.update_kwargs,
+        )
+
+        await actor.orm.session.execute(stmt)
 
     @staticmethod
     async def get_account_list(
@@ -135,11 +190,48 @@ class AccountService:
         return data
 
     @staticmethod
+    async def get_account_detail(
+        actor: Actor,
+        account_uuid: str
+    ):
+        stmt = select(
+            Account.account,
+            Account.nickname,
+            Account.avatar_url,
+            Account.phone_enc,
+            Account.email,
+            Account.account_status,
+            Account.created_at,
+            Account.updated_at,
+            CREATOR.nickname.label("creator"),
+            UPDATOR.nickname.label("updator"),
+        ).join_from(
+            Account,
+            CREATOR,
+            Account.created_by == CREATOR.account_uuid,
+            isouter=True
+        ).join(
+            UPDATOR,
+            Account.updated_by == UPDATOR.account_uuid,
+            isouter=True
+        ).where(
+            Account.account_uuid == account_uuid
+        ).limit(1)
+
+        item = await actor.orm.first(stmt)
+        if item is None:
+            raise BizError(APIError.ACCOUNT_ERR_NOT_FOUND)
+
+        return {**item}
+
+    @staticmethod
     async def set_account_status(
         actor: Actor,
         account_uuid: str,
         account_status: AccountStatusOpts,
     ):
+        await ensure_account_exist(actor.orm, account_uuid)
+
         stmt = update(Account).where(
             Account.account_uuid == account_uuid,
         ).values(

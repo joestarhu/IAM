@@ -43,3 +43,17 @@ class RspAccountListItem(BaseModel):
 class ReqSetAccountStatus(BaseModel):
     """设置账号状态请求"""
     account_uuid: str = AF.account_uuid.to_field()
+
+
+class ReqEditAccount(BaseModel):
+    """编辑账号请求"""
+    account_uuid: str = AF.account_uuid.to_field()
+    nickname: str | None = AF.nickname.to_field(default=None)
+    avatar_url: str | None = AF.avatar_url.to_field(default=None)
+    email: str | None = AF.email.to_field(default=None)
+    phone: str | None = AF.phone.to_field(default=None)
+
+
+class ReqDeleteAccount(BaseModel):
+    """删除账号请求"""
+    account_uuid: str = AF.account_uuid.to_field()
