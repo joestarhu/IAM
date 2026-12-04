@@ -1,5 +1,1 @@
-{
-    "1001": "Incorrect account or password",
-    "1002": "This account has been disabled",
-    "accountManagerDesc": "Create, edit, and delete accounts, reset passwords, and enable or disable accounts"
-}
+{"1001": "Incorrect account or password", "1002": "This account has been disabled", "accountManagerDesc": "Create, edit, and delete accounts, reset passwords, and enable or disable accounts", "email": "Enter a valid email address", "maxCharacters": "Enter no more than {{count}} characters.", "minCharacters": "Enter at least {{count}} characters.", "phone": "Enter a valid mobile number", "passwordAgain": "The passwords do not match."}

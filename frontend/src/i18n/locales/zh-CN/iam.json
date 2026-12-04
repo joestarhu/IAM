@@ -1,7 +1,1 @@
-{
-    "enableAccount": "启用账号",
-    "disableAccount": "停用账号",
-    "accountManagerDesc": "创建、编辑和删除账号，重置密码，以及启用或停用账号",
-    "enableAccountDesc": "启用后，该账号将恢复对相关系统的访问权限",
-    "disableAccountDesc": "停用后，该账号将无法使用相关系统"
-}
+{"accountInputDesc": "账号须为 3~32 位，只能包含英文字母、数字和下划线", "accountManagerDesc": "创建、编辑和删除账号，重置密码，以及启用或停用账号", "disableAccount": "停用账号", "disableAccountDesc": "停用后，该账号将无法使用相关系统", "enableAccount": "启用账号", "enableAccountDesc": "启用后，该账号将恢复对相关系统的访问权限", "createAccount": "新增账号", "editAccount": "编辑账号", "avatarUrl": "头像链接", "accountActionUnavailable": "此操作暂不可用。", "avatar": "头像", "avatarChoose": "选择图片", "avatarReplace": "更换图片", "avatarRemove": "移除", "avatarFileHint": "支持 JPG、PNG、WebP，最大 5 MB。", "avatarInvalidType": "请选择 JPG、PNG 或 WebP 图片。", "avatarFileTooLarge": "请选择不超过 5 MB 的图片。", "avatarProcessingFailed": "无法处理这张图片，请换一张再试。"}
