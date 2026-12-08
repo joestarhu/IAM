@@ -23,12 +23,6 @@ async def swagger_login(
     return {"access_token": data.access_token, "token_type": "bearer"}
 
 
-@api.get("/public-key", summary="获取公钥信息")
-async def get_public_key() -> APIResponse:
-    data = settings.private_key.public_key().export_key().decode()
-    return APIResponse(data=data)
-
-
 @api.post("/sign-in", summary="账密登录")
 async def sign_in(
     req: ReqSignInByPassword,
@@ -36,6 +30,12 @@ async def sign_in(
 ) -> APIResponse[RspSignIn]:
     password = SecurityUtils.req_params_decrypt(req.password_encrypted)
     data = await AuthService.password_sign_in(session, req.account, password)
+    return APIResponse(data=data)
+
+
+@api.get("/public-key", summary="获取公钥信息")
+async def get_public_key() -> APIResponse:
+    data = settings.private_key.public_key().export_key().decode()
     return APIResponse(data=data)
 
 

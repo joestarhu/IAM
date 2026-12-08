@@ -122,6 +122,17 @@ class AccountService:
         if params.phone is not None:
             phone_enc = SecurityUtils.phone_encrypt(params.phone)
             changes["phone_enc"] = phone_enc
+        else:
+            phone_enc = None
+
+        # 确保唯一性
+        await ensure_account_unique(
+            actor.orm.session,
+            account_uuid=params.account_uuid,
+            phone_enc=phone_enc,
+            email=params.email,
+            is_exclude_uuid=True
+        )
 
         stmt = update(Account).where(
             Account.account_uuid == params.account_uuid).values(
@@ -221,8 +232,10 @@ class AccountService:
         item = await actor.orm.first(stmt)
         if item is None:
             raise BizError(APIError.ACCOUNT_ERR_NOT_FOUND)
+        item = {**item}
+        item["phone"] = SecurityUtils.phone_decrypt(item["phone_enc"])
 
-        return {**item}
+        return item
 
     @staticmethod
     async def set_account_status(

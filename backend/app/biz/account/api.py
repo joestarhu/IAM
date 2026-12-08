@@ -21,7 +21,7 @@ res = [
     DETAIL := APIResource("/detail", "获取账号详情", "account:detail"),
     CREATE := APIResource("/create", "创建账号", "account:create"),
     EDIT := APIResource("/edit", "编辑账号", "account:edit"),
-    DEL := APIResource("/delete", "删除账号", "account:del"),
+    DEL := APIResource("/delete", "删除账号", "account:delete"),
     ENABLE := APIResource("/enable", "启用账号", "account:enable"),
     DISABLE := APIResource("/disable", "停用账号", "account:disable"),
 ]
