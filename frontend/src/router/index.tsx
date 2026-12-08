@@ -6,9 +6,7 @@ import { Page404 } from "@/components/error-wrap";
 import SidebarLayout from "@/layout/SidebarLayout";
 import SignInLayout from "@/layout/SignInLayout";
 
-import AccountList from "@/biz/account/AccountList";
-
-// Account
+import AccountList from "@/views/account/AccountList";
 
 
 function requreidAuth() {

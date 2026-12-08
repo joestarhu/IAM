@@ -1,30 +1,44 @@
-import { XCircleIcon } from "lucide-react"
+import type { TOptions } from "i18next"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router";
-import { HomeIcon, ArrowLeftIcon } from "lucide-react";
+
+import { HomeIcon, ArrowLeftIcon, XCircleIcon } from "lucide-react";
 import { Button } from "./ui/button";
+import { FieldError } from "./ui/field";
 
 interface Props {
-    message?: string;
+    message?: string
+    params?: TOptions
 }
 
-export function ErrorPanel({ message = '' }: Props) {
+export function ErrorPanel({ message = '', params = {} }: Props) {
     const { t } = useTranslation()
 
     // 默认值的处理
     if (!message.trim()) {
-        message = 'common.serviceDisabled'
-    } else {
-        message = message
+        message = 'common:serviceDisabled'
     }
 
     return (
         <div className="text-destructive bg-destructive/10 text-sm flex items-start p-4 rounded-xl w-full gap-1">
             <XCircleIcon className="size-[1em] shrink-0 mt-0.75" />
-            <span>{t(message)}</span>
+            <span>{t(message, params)}</span>
         </div>
     )
 }
+
+export function ErrorField({ message = '', id, params = {} }: Props & { id?: string; }) {
+    const { t } = useTranslation()
+
+    return (
+        <FieldError
+            className="text-xs"
+            id={id}
+            errors={[{ message: t(message, params) }]}
+        />
+    )
+}
+
 
 export function Page404() {
     const navi = useNavigate();

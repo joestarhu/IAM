@@ -1,85 +1,76 @@
-import { useRef, useState, type ReactNode, type SubmitEvent } from "react"
+import { useState, type ReactNode, type SubmitEvent, type ComponentProps } from "react"
 import { useTranslation } from "react-i18next"
+
 import { XIcon } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
-import { ErrorPanel } from "./error-wrap"
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogFooter, AlertDialogCancel, AlertDialogAction, } from "@/components/ui/alert-dialog"
+import { ErrorPanel } from "./error-wrap"
 
-export interface ConfirmDialogProps {
-    open: boolean
+import { commonI18Key } from "@/constants"
+
+
+export type ConfirmDialogProps = ComponentProps<typeof AlertDialog> & {
     title: string
     loading: boolean
-    mainButtonMessage: string
-    onOpenChangeComplete?: (open: boolean) => void
-    onOpenChange: (open: boolean) => void
-    onConfirm?: () => void | Promise<void>
+    confirmBtnLabel: string
+    contentProps?: ComponentProps<typeof AlertDialogContent>
+    confirmBtnProps?: ComponentProps<typeof AlertDialogAction>
     children?: ReactNode
+    onConfirm: () => void | Promise<unknown>
+    onOpenChange: (open: boolean) => void
 }
 
 export function ConfirmDialog({
-    open,
     title,
     loading,
-    mainButtonMessage = "yes",
-    onOpenChange,
-    onOpenChangeComplete,
-    onConfirm,
+    confirmBtnLabel = "submit",
+    contentProps,
+    confirmBtnProps,
     children,
-}: ConfirmDialogProps
-) {
+    onConfirm,
+    onOpenChange,
+    ...props
+}: ConfirmDialogProps) {
     const { t } = useTranslation()
-    const msg = {
-        cancel: "cancel",
-    }
-
-    const [error, setError] = useState<string | null>(null)
-    const submitting = useRef(false)
+    const [error, setError] = useState<ComponentProps<typeof ErrorPanel> | null>(null)
 
     function handleOpenChange(nextOpen: boolean) {
-        if (submitting.current) return
         setError(null)
         onOpenChange(nextOpen)
     }
 
     async function handleConfirm() {
-        if (submitting.current || !onConfirm) return
-        submitting.current = true
         setError(null)
         try {
             await onConfirm()
+            handleOpenChange(false)
         } catch (error) {
-            setError(error instanceof Error ? error.message : "操作失败，请重试")
-            return
-        } finally {
-            submitting.current = false
+            setError({
+                message: error instanceof Error
+                    ? error.message
+                    : commonI18Key.errSerivceUnavailable,
+            })
         }
-        onOpenChange(false)
     }
 
     return (
-        <AlertDialog open={open} onOpenChange={handleOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
-            <AlertDialogContent>
+        <AlertDialog {...props} onOpenChange={handleOpenChange}>
+            <AlertDialogContent {...contentProps}>
                 <AlertDialogHeader >
                     <div className="flex items-center w-full">
-                        <AlertDialogTitle>{title}</AlertDialogTitle>
+                        <AlertDialogTitle>{t(title)}</AlertDialogTitle>
                         <AlertDialogCancel variant={'ghost'} size={'icon'} className={'ml-auto shrink-0'}><XIcon /></AlertDialogCancel>
                     </div>
                 </AlertDialogHeader>
 
                 {children}
-
-                {error && <ErrorPanel message={error} />}
+                {error && <ErrorPanel {...error} />}
 
                 <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>{t(msg.cancel)}</AlertDialogCancel>
-                    <AlertDialogAction
-                        type="button"
-                        onClick={handleConfirm}
-                        disabled={loading}
-                        aria-busy={loading}
-                    >
+                    <AlertDialogCancel disabled={loading}>{t(commonI18Key.cancel)}</AlertDialogCancel>
+                    <AlertDialogAction {...confirmBtnProps} onClick={handleConfirm} disabled={loading}>
                         {loading && <Spinner />}
-                        {t(mainButtonMessage)}
+                        {t(confirmBtnLabel)}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
@@ -88,99 +79,75 @@ export function ConfirmDialog({
 }
 
 
-export interface SubmitDialogProps {
-    open: boolean
+
+
+export type SubmitDialogProps = ComponentProps<typeof AlertDialog> & {
     title: string
     loading: boolean
-    mainButtonMessage: string
-    onOpenChange: (open: boolean) => void
-    onOpenChangeComplete?: (open: boolean) => void
-    onSubmit: (event: SubmitEvent<HTMLFormElement>) => void | Promise<void>
+    submitDisabled?: boolean
+    submitBtnLabel?: string
+    contentProps?: ComponentProps<typeof AlertDialogContent>
     children?: ReactNode
+    onSubmit: (event: SubmitEvent<HTMLFormElement>) => void | Promise<unknown>
+    onOpenChange: (open: boolean) => void
 }
 
 export function SubmitDialog({
-    open,
     title,
     loading,
-    mainButtonMessage = "submit",
-    onOpenChange,
-    onOpenChangeComplete,
-    onSubmit,
+    submitDisabled = false,
+    submitBtnLabel = "submit",
+    contentProps,
     children,
+    onSubmit,
+    onOpenChange,
+    ...props
 }: SubmitDialogProps) {
     const { t } = useTranslation()
-    const msg = {
-        cancel: "cancel",
-    }
-
-
-    const [error, setError] = useState<string | null>(null)
-    const [submitting, setSubmitting] = useState(false)
-    const submissionLock = useRef(false)
-    const busy = loading || submitting
+    const [error, setError] = useState<ComponentProps<typeof ErrorPanel> | null>(null)
 
     function handleOpenChange(nextOpen: boolean) {
-        if (loading || submissionLock.current) return
         setError(null)
         onOpenChange(nextOpen)
     }
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
-        if (loading || submissionLock.current) return
-        submissionLock.current = true
-        setSubmitting(true)
+        if (loading || submitDisabled) return
         setError(null)
         try {
-            // The caller closes the dialog after validation and submission succeed.
             await onSubmit(event)
         } catch (error) {
-            setError(error instanceof Error ? error.message : "操作失败，请重试")
-        } finally {
-            submissionLock.current = false
-            setSubmitting(false)
+            setError({
+                message: error instanceof Error
+                    ? error.message
+                    : commonI18Key.errSerivceUnavailable,
+            })
         }
     }
 
     return (
-        <AlertDialog
-            open={open}
-            onOpenChange={handleOpenChange}
-            onOpenChangeComplete={(nextOpen) => {
-                if (!nextOpen) setError(null)
-                onOpenChangeComplete?.(nextOpen)
-            }}
-        >
-            <AlertDialogContent>
-                <form className="space-y-4" onSubmit={handleSubmit} aria-busy={busy}>
+        <AlertDialog {...props} onOpenChange={handleOpenChange}>
+            <AlertDialogContent {...contentProps}>
+                <form className="space-y-4" onSubmit={handleSubmit} >
                     <AlertDialogHeader>
                         <div className="flex items-center w-full">
-                            <AlertDialogTitle>{title}</AlertDialogTitle>
-                            <AlertDialogCancel
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="ml-auto shrink-0"
-                                disabled={busy}
-                                aria-label={t(msg.cancel)}
-                            >
-                                <XIcon />
-                            </AlertDialogCancel>
+                            <AlertDialogTitle>{t(title)}</AlertDialogTitle>
+                            <AlertDialogCancel variant={'ghost'} size={'icon'} className={'ml-auto shrink-0'} disabled={loading}><XIcon /></AlertDialogCancel>
                         </div>
                     </AlertDialogHeader>
 
-                    <fieldset disabled={busy} className="min-w-0 space-y-4">
+                    <fieldset disabled={loading} className="min-w-0 space-y-4">
                         {children}
                     </fieldset>
 
-                    {error && <div role="alert"><ErrorPanel message={error} /></div>}
+                    {error && <ErrorPanel {...error} />}
 
                     <AlertDialogFooter>
-                        <AlertDialogCancel type="button" disabled={busy}>{t(msg.cancel)}</AlertDialogCancel>
-                        <AlertDialogAction type="submit" disabled={busy} aria-busy={busy}>
-                            {busy && <Spinner />}
-                            {t(mainButtonMessage)}
+                        <AlertDialogCancel disabled={loading}>{t(commonI18Key.cancel)}</AlertDialogCancel>
+                        <AlertDialogAction type="submit" disabled={loading || submitDisabled}>
+                            {loading && <Spinner />}
+                            {t(submitBtnLabel)}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </form>

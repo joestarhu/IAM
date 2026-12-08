@@ -7,7 +7,7 @@ import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell, TableFoo
 import { Skeleton } from "@/components/ui/skeleton"
 
 import { EmptyTableContent } from "./empty-wrap"
-import { DEFAULT_PAGE_NUM, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/constants"
+import { DEFAULT_PAGE_NUM, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, commonI18Key } from "@/constants"
 import { cn } from "cn"
 
 
@@ -40,33 +40,31 @@ export function TableList({
     onSizeChange,
 }: TableListProps
 ) {
+    const { t } = useTranslation()
+
     return (
         <Table>
             <TableHeader className="bg-muted">
                 <TableRow>
-                    {
-                        headers.map(head => (
-                            <TableHead key={head.label} className={cn(head.class, "text-xs text-muted-foreground")}>{head.label}</TableHead>
-                        ))
-                    }
+                    {headers.map(head => (
+                        <TableHead key={head.label} className={cn(head.class, "text-xs text-muted-foreground")}>{t(head.label)}</TableHead>
+                    ))}
                 </TableRow>
             </TableHeader>
 
             <TableBody>
-                {
-                    isloading && (
-                        Array.from({ length: 10 }, (_, i) => (
-                            <TableRow key={i}>
-                                {
-                                    headers.map(head => (
-                                        <TableCell key={head.label}>
-                                            <Skeleton className="h-5 shimmer-color-accent" />
-                                        </TableCell>
-                                    ))
-                                }
-                            </TableRow>
-                        ))
-                    )
+                {isloading && (
+                    Array.from({ length: 10 }, (_, i) => (
+                        <TableRow key={i}>
+                            {
+                                headers.map(head => (
+                                    <TableCell key={head.label}>
+                                        <Skeleton className="h-5 shimmer-color-accent" />
+                                    </TableCell>
+                                ))
+                            }
+                        </TableRow>
+                    )))
                 }
 
                 {(isloading === false && rows.length === 0) && (
@@ -111,9 +109,6 @@ export function TablePagination({
     onSizeChange: (value: number) => void,
 }) {
     const { t } = useTranslation()
-    const msg = {
-        rowsPerPage: t("common:rowsPerPage")
-    }
 
     const pageTotal = Math.max(Math.ceil(totalItems / Math.max(pageSize, 1)), 1)
 
@@ -150,7 +145,7 @@ export function TablePagination({
 
             <div className="flex gap-2.5">
                 <div className="flex items-center gap-0.5">
-                    <span className="text-muted-foreground text-xs">{msg.rowsPerPage}</span>
+                    <span className="text-muted-foreground text-xs">{t(commonI18Key.rowsPerPage)}</span>
                     <Select items={PAGE_SIZE_OPTIONS} value={pageSize} onValueChange={(value) => {
                         if (value !== null) {
                             onSizeChange(value)
@@ -174,7 +169,7 @@ export function TablePagination({
                         </PaginationItem>
                         <PaginationItem className="text-xs">
                             <span className="text-accent-foreground">{pageNum}</span>
-                            <span className="text-muted-foreground"> of {pageTotal}</span>
+                            <span className="text-muted-foreground"> / {pageTotal}</span>
                         </PaginationItem>
                         <PaginationItem>
                             <PaginationNext size={'icon'} text="" onClick={() => nextPage()} />

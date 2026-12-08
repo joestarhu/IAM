@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router"
-import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE_NUM } from "@/constants";
+import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE_NUM, PAGE_SIZE_OPTIONS } from "@/constants";
 
 type QueryValue = string | number | boolean | null | undefined;
 type QueryValues = Record<string, QueryValue>;
@@ -27,4 +27,24 @@ export function useSyncQueryParams(
     useEffect(() => {
         setSearchParams(query, { replace: true });
     }, [query, setSearchParams]);
+}
+
+
+
+export function usePagination(
+    searchParams: URLSearchParams
+) {
+    const [pageSize, setPageSize] = useState<number>(() => {
+        const value = Number(searchParams.get("pageSize"))
+        return PAGE_SIZE_OPTIONS.some(item => item.value === value) ? value : DEFAULT_PAGE_SIZE
+    })
+
+    const [pageNum, setPageNum] = useState(() => {
+        const value = Number(searchParams.get("pageNum"))
+        return Number.isSafeInteger(value) && value > 0
+            ? value
+            : DEFAULT_PAGE_NUM
+    })
+
+    return { pageNum, setPageNum, pageSize, setPageSize }
 }

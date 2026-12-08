@@ -36,6 +36,26 @@ export interface ReqSetAccountStatus {
     account_uuid: string
 }
 
+export type RspAccountDetail = Pick<RspAccountListItem, "nickname" | "email"> & {
+    phone: string
+}
+
+export interface ReqEditAccount {
+    account_uuid: string
+    nickname?: string
+    email?: string
+    phone?: string
+}
+
+
+export interface ReqResetPassword {
+    account_uuid: string
+    password_encrypted: string
+}
+
+
+
+
 
 export class AccountAPI {
     static async getList(data: ReqAccountList) {
@@ -53,4 +73,17 @@ export class AccountAPI {
     static async disable(data: ReqSetAccountStatus) {
         return await apiPost("/account/disable", data)
     }
+
+    static async resetPassword(data: ReqResetPassword) {
+        console.log(data)
+    }
+
+    static async getDetail(account_uuid: string) {
+        return await apiGet<RspAccountDetail>("/account/detail", { account_uuid })
+    }
+
+    static async edit(data: ReqEditAccount) {
+        return await apiPost("/account/edit", data)
+    }
+
 }

@@ -28,7 +28,7 @@ createRoot(document.getElementById("root")!).render(
       <ThemeProvider>
         <TooltipProvider>
           <RouterProvider router={router} />
-          <Toaster />
+          <Toaster timeout={2000} />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

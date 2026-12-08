@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card"
 import { LanguageSelector } from "@/components/language-selector"
 
-import SignInButtonList, { type SignInType } from "@/biz/sign-in/SignInButtonList"
-import PasswordSignIn from "@/biz/sign-in/PasswordSignIn"
+import SignInButtonList, { type SignInType } from "@/views/auth/SignInButtonList"
+import PasswordSignIn from "@/views/auth/PasswordSignIn"
 
 import { commonI18Key } from "@/constants"
 

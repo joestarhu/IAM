@@ -1,6 +1,6 @@
 import { Outlet } from "react-router";
 import { useTranslation } from "react-i18next"
-import { AtomIcon, User2Icon, AppWindow, LayoutGridIcon } from "lucide-react"
+import { AtomIcon, User2Icon, AppWindow } from "lucide-react"
 import { Sidebar, SidebarContent, SidebarProvider, SidebarGroup, SidebarHeader, SidebarInset, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar"
 import { SidebarMenuNavi, SidebarAvatar, type SidebarMenuNaviProps } from "@/components/sidebar-wrap";
 
@@ -11,12 +11,12 @@ export default function SidebarLayout() {
     const menus: SidebarMenuNaviProps[] = [
         { label: t("account"), path: "/account", icon: User2Icon },
         { label: "应用", path: "/application", icon: AppWindow },
-        {
-            label: "设定", path: "/application", icon: LayoutGridIcon, children: [
-                { label: t("account"), path: "/account-1" },
-                { label: "应用", path: "/application-1" },
-            ]
-        },
+        // {
+        //     label: "设定", path: "/application", icon: LayoutGridIcon, children: [
+        //         { label: t("account"), path: "/account-1" },
+        //         { label: "应用", path: "/application-1" },
+        //     ]
+        // },
     ]
 
     const msgAppTitle = "IAM"
@@ -27,7 +27,7 @@ export default function SidebarLayout() {
                 <SidebarHeader>
                     <div className="flex items-center justify-center gap-2 pt-2 group/header">
                         <AtomIcon className="size-7 shrink-0 rounded-md bg-primary text-accent p-1 group-data-[collapsible=icon]:group-hover/header:hidden" />
-                        <span className="font-semibold text-lg tabluar-nums group-data-[collapsible=icon]:hidden truncate">{msgAppTitle}</span>
+                        <span className="font-semibold text-lg tabluar-nums group-data-[collapsible=icon]:hidden truncate">{t(msgAppTitle)}</span>
                         <SidebarTrigger className="size-7 ml-auto shrink-0 group-data-[collapsible=icon]:hidden  group-data-[collapsible=icon]:group-hover/header:flex" />
                     </div>
                 </SidebarHeader>
@@ -44,10 +44,8 @@ export default function SidebarLayout() {
                 </SidebarFooter>
             </Sidebar>
 
-            <SidebarInset>
-                <div className="w-full min-h-0 h-screen m-auto max-w-400 p-6">
-                    <Outlet />
-                </div>
+            <SidebarInset className="w-full mx-auto max-w-400 p-6">
+                <Outlet />
             </SidebarInset>
         </SidebarProvider>
     )
