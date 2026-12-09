@@ -49,7 +49,10 @@ class MF[T]:
 
         match self.default_value:
             case str():
-                default_value = text(self.default_value)
+                if self.default_value == '':
+                    default_value = text("''")
+                else:
+                    default_value = text(self.default_value)
             case bool():
                 default_value = true() if self.default_value else false()
             case int() | float():
