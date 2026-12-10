@@ -36,7 +36,10 @@ class MF[T]:
     pattern: str | None = None
 
     def to_mapped_column(self, orm_type: Any, **kwargs) -> MappedColumn:
-        """转化为SQLALCHEMY的Mapped Column"""
+        """转化为SQLALCHEMY的Mapped Column
+            orm_type 填写sqlalchemy的类型,比如String,Boolean
+            kwargs:填写 mapped_column的属性
+        """
         mc_kwargs = {
             "unique": self.unique,
             "comment": self.comment,
@@ -66,7 +69,7 @@ class MF[T]:
         return mapped_column(**(mc_kwargs | kwargs))
 
     def to_field(self, **kwargs):
-        """转化为Pydantic Field"""
+        """转化为Pydantic Field, kwargs填写pydantic Fields的属性"""
         schema_kwargs: dict[str, Any] = {
             key: value for key, value in [
                 ("description", self.comment),
@@ -96,10 +99,10 @@ class APIResource:
     scope: str
 
     @property
-    def method_kwargs(self) -> dict[str, Any]:
+    def router_kwargs(self) -> dict[str, Any]:
         return {
             "path": self.path,
-            "summary": self.summary
+            "summary": self.summary,
         }
 
     @property

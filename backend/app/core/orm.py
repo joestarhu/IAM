@@ -1,8 +1,11 @@
 from math import ceil
-from typing import Annotated, Type
+from typing import Annotated, Type, Any
 from sqlalchemy import text, String, event, Select, RowMapping, select, func
+from sqlalchemy.engine import Result
 from sqlalchemy.orm import Mapped as M, mapped_column as mc, DeclarativeBase, ORMExecuteState, with_loader_criteria, Session
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+from sqlalchemy.sql import Executable
+from sqlalchemy.sql.selectable import TypedReturnsRows
 from rgt.data import BaseMixin, SoftDeleteMixin
 from .config import settings
 from .meta import UUID_LENGTH
@@ -52,19 +55,28 @@ class ORM:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def execute(self, stmt: Executable) -> Result[Any]:
+        return await self.session.execute(stmt)
+
+    async def scalar[T](self, stmt: TypedReturnsRows[tuple[T]]) -> T | None:
+        return await self.session.scalar(stmt)
+
+    async def scalar_one[T](self, stmt: TypedReturnsRows[tuple[T]]) -> T:
+        return (await self.session.execute(stmt)).scalar_one()
+
     async def first(self, stmt: Select) -> RowMapping | None:
-        item = await self.session.execute(stmt)
+        item = await self.execute(stmt)
         return item.mappings().first()
 
     async def all[T](self, stmt: Select, schema: Type[T] = dict) -> list[T]:
-        items = await self.session.execute(stmt)
+        items = await self.execute(stmt)
         return [schema(**item) for item in items.mappings()]
 
     async def counts(self, stmt: Select) -> int:
         count_stmt = select(func.count()).select_from(
             stmt.order_by(None).subquery()
         )
-        return await self.session.scalar(count_stmt) or 0
+        return await self.scalar(count_stmt) or 0
 
     async def pagination[T](
         self,

@@ -11,6 +11,12 @@ class APIError(Enum):
     ACCOUNT_ERR_UNIQUE = (1100, "账号唯一性检测未通过")
     ACCOUNT_ERR_NOT_FOUND = (1101, "账号不存在")
 
+    # 应用错误 1200~1299
+    APP_ERR_NOT_FOUND = (1000, "应用不存在")
+
+    # 角色错误 1300~1399
+    ROLE_ERR_UNIQUE = (1300, "角色唯一性检测未通过")
+
     @property
     def code(self) -> int:
         return self.value[0]

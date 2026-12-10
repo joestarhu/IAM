@@ -33,6 +33,10 @@ class UUIDGenUtils:
     def gen_account() -> str:
         return "acct_"+uuid4().hex
 
+    @staticmethod
+    def gen_app() -> str:
+        return "app_"+uuid4().hex
+
 
 class SecurityUtils:
     @staticmethod
